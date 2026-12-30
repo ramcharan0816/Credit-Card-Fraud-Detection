@@ -1,0 +1,13 @@
+stages:
+  train:
+    cmd: python train_model.py --csv data/raw/creditcard.csv --threshold ${threshold}
+    deps:
+      - train_model.py
+      - data/raw/creditcard.csv
+    params:
+      - threshold
+    outs:
+      - model/fraud_model.joblib
+    metrics:
+      - model/evaluation.json:
+          cache: false

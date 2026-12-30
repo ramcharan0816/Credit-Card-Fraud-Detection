@@ -1,0 +1,11 @@
+services:
+  fraudguard:
+    build: .
+    ports:
+      - "10000:10000"
+    environment:
+      MODEL_PATH: /app/model/fraud_model.joblib
+      FRAUD_THRESHOLD: ${FRAUD_THRESHOLD:-0.5}
+    volumes:
+      - ./model:/app/model:ro
+      - ./monitoring:/app/monitoring

@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+mlruns/
+data/raw/*
+!data/raw/.gitkeep
+model/*.joblib
+model/*.candidate.joblib
+monitoring/*.jsonl
+.env
+*.pyc

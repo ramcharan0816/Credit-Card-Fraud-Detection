@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    paths: ["fraudguard/**"]
+  pull_request:
+    paths: ["fraudguard/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fraudguard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: fraudguard/requirements-train.txt
+      - run: python -m pip install -r requirements-train.txt
+      - run: python -m compileall -q app.py train_model.py tests
+      - run: ruff check app.py train_model.py tests --output-format=github
+      - run: pytest -q
+      - run: docker build -t fraudguard:ci .

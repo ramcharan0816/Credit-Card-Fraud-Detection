@@ -1,0 +1,11 @@
+.git
+__pycache__
+.pytest_cache
+.venv
+data
+mlruns
+monitoring
+tests
+*.ipynb
+*.csv
+*.joblib
