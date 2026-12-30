@@ -67,6 +67,22 @@ The pipeline compares class-weighted Decision Tree and Random Forest candidates 
 
 `model/evaluation.json` records actual run information and is generated only by training on a labeled dataset. No performance numbers are bundled with this repository.
 
+## Readable transaction demo (BankSim)
+
+The project also supports a named-input demo model trained with the BankSim simulated-payment dataset. It has 594,643 simulated transaction rows and the fields `step`, `customer`, `category`, `amount`, and `fraud` (plus other simulation fields). The training code uses merchant category and amount, and derives prior-only customer behavior features: transaction count, average past amount, and time since the prior transaction. Customer IDs are used only to group prior history and are excluded from model features. Age, gender, and postal codes are excluded.
+
+Download `bs140513_032310.csv` from the [BankSim Kaggle dataset](https://www.kaggle.com/datasets/ntnu-testimon/banksim1) into `data/raw/bs140513_032310.csv`, then run:
+
+```powershell
+python train_banksim.py --csv data/raw/bs140513_032310.csv
+```
+
+The checked-in `.gitignore` excludes raw datasets and model artifacts. BankSim is licensed CC BY-NC-SA 4.0; keep the data and derived model local unless your use and distribution satisfy that license. Cite the [BankSim project source](https://github.com/prinz-nussknacker/banksim1) when using it.
+
+BankSim is synthetic research data. Its held-out scores are useful for checking this demo pipeline only; they are not estimates of performance on real transactions. The app selects `model/fraud_model_banksim.joblib` when that local artifact exists. Set `MODEL_PATH` explicitly to select another compatible artifact.
+
+With the BankSim artifact, the UI asks for amount, merchant category, time, and a browser-generated pseudonymous demo account key. The API hashes the key and keeps only running history aggregates in process memory; these aggregates reset when the server restarts. The first score for a key has no prior-transaction context. The form never asks for a name, full card number, CVV, or address.
+
 ## MLflow
 
 Training installs MLflow through `requirements-train.txt` and logs an experiment named `FraudGuard` to the default local `mlruns/` directory.
@@ -95,7 +111,7 @@ Do not commit credentials or financial CSV contents. The repository includes a t
 - `GET /api/ready`: readiness probe (503 until a compatible model exists).
 - `GET /api/model-info`: metadata or 503 if unavailable.
 - `GET /api/metrics`: in-process prediction volume, flagged volume, errors, latency, and held-out metrics when available. These counters reset on process restart and are not a durable monitoring database.
-- `POST /api/predict`: `{"amount": 12.5, "features": [0, ... 28 values ...]}`. Rejects malformed, non-finite, wrong-count, and negative-amount inputs.
+- `POST /api/predict`: with the original dataset model, send `{"amount": 12.5, "features": [0, ... 28 values ...]}`. With the BankSim model, send `{"amount": 12.5, "category": "es_food", "customer_key": "demo-user-1234", "transaction_time": "2026-12-30T12:00:00Z"}`. BankSim history features are calculated from earlier requests for that pseudonymous key.
 - `POST /api/predict/batch`: `{"transactions": [{...}]}`; maximum 500.
 - `POST /api/feedback`: `{"prediction_id":"...", "actual_label":"fraud"}`. Accepts verified delayed outcomes into local JSONL. Secure persistent storage and authentication are needed before public use.
 

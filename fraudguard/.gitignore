@@ -7,6 +7,8 @@ data/raw/*
 !data/raw/.gitkeep
 model/*.joblib
 model/*.candidate.joblib
+model/*evaluation.json
 monitoring/*.jsonl
+monitoring/*.log
 .env
 *.pyc
